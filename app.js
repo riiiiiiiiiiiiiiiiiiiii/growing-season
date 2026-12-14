@@ -1386,6 +1386,9 @@ document.getElementById('btn-prof-back').addEventListener('click',function(){
   show('s-ob2');oqStep=OQ.length-1;rOQ();
 });
 
+function _peAccountHtml(u){
+  return '<div style="font-size:12px;font-weight:600;color:var(--tx3);margin-bottom:8px;">Account</div><div style="background:var(--bg2);border-radius:12px;padding:10px 12px;margin-bottom:16px;"><div style="font-size:11px;color:var(--tx3);margin-bottom:2px;">Username</div><div style="font-size:15px;font-weight:600;color:var(--tx);">@'+u+'</div></div>';
+}
 function openProfileEdit(){
   var tmpEmoji=profile.emoji||'🌱';
   var sh=document.getElementById('ed-sh');
@@ -1393,13 +1396,15 @@ function openProfileEdit(){
     +'<button id="pe-back" aria-label="Back" style="background:none;border:none;font-size:24px;line-height:1;padding:0 4px 0 0;cursor:pointer;color:var(--tx2);">‹</button>'
     +'<div style="font-family:var(--serif);font-size:17px;font-weight:700;">Edit profile</div>'
     +'</div>'
-    +'<div id="pe-account-section"></div>'
+    +'<div id="pe-account-section">'+(supaUser&&profile.username?_peAccountHtml(profile.username):'')+'</div>'
     +'<div style="font-size:12px;font-weight:600;color:var(--tx3);margin-bottom:8px;">Your name</div>'
     +'<input id="pe-name" class="sinp" placeholder="e.g. Sillyblackcat" style="width:100%;font-size:16px;margin-bottom:18px;" maxlength="30">'
     +'<div style="font-size:12px;font-weight:600;color:var(--tx3);margin-bottom:10px;">Your emblem</div>'
     +'<div id="pe-em-grid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:20px;"></div>';
-  document.getElementById('pe-back').addEventListener('click',function(){closeEd();setTimeout(openMenuPanel,180);});
-  var peNameEl=document.getElementById('pe-name');peNameEl.value=profile.name||'';setTimeout(function(){peNameEl.select();},80);
+  document.getElementById('pe-back').addEventListener('click',function(){closeEd();openMenuPanel();});
+  var peNameEl=document.getElementById('pe-name');peNameEl.value=profile.name||'';
+  // Desktop only: on touch screens focusing would pop the keyboard mid-animation
+  if(!(window.matchMedia&&matchMedia('(pointer:coarse)').matches))setTimeout(function(){peNameEl.select();},260);
   var grid=document.getElementById('pe-em-grid');
   PROF_EMOJIS.forEach(function(em){
     var btn=document.createElement('div');
@@ -1436,7 +1441,7 @@ function openProfileEdit(){
     // Async fetch username and insert account section
     _tq(_supa.from('profiles').select('username').eq('id',supaUser.id).single()).then(function(res){
       var sec=document.getElementById('pe-account-section');if(!sec)return;
-      if(res.data&&res.data.username){sec.innerHTML='<div style="font-size:12px;font-weight:600;color:var(--tx3);margin-bottom:8px;">Account</div><div style="background:var(--bg2);border-radius:12px;padding:10px 12px;margin-bottom:16px;"><div style="font-size:11px;color:var(--tx3);margin-bottom:2px;">Username</div><div style="font-size:15px;font-weight:600;color:var(--tx);">@'+res.data.username+'</div></div>';}
+      if(res.data&&res.data.username&&res.data.username!==profile.username){profile.username=res.data.username;sec.innerHTML=_peAccountHtml(res.data.username);}
     }).catch(function(){});
   }
   requestAnimationFrame(function(){document.getElementById('ed-ov').classList.add('on');});
@@ -2424,7 +2429,7 @@ document.getElementById('menu-ov').addEventListener('click',function(e){if(e.tar
   var ov=document.getElementById(oid);
   if(ov)ov.addEventListener('click',function(e){if(e.target!==this)return;if(oid==='notes-ov'&&_nbPendingCommit)_nbPendingCommit();ov.classList.remove('on');});
 });
-document.getElementById('mp-profile').addEventListener('click',function(){closeMenuPanel();setTimeout(openProfileEdit,220);});
+document.getElementById('mp-profile').addEventListener('click',function(){closeMenuPanel();openProfileEdit();});
 document.getElementById('mp-signin').addEventListener('click',function(){closeMenuPanel();goToSignIn();});
 document.getElementById('mp-collect').addEventListener('click',function(){closeMenuPanel();openCollect();});
 document.getElementById('mp-cal').addEventListener('click',function(){closeMenuPanel();openCalendar();});
