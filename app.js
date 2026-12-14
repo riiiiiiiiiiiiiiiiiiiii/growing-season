@@ -94,7 +94,7 @@ function genUUID(){if(crypto.randomUUID)return crypto.randomUUID();return'xxxxxx
 // Escape untrusted text for innerHTML interpolation (friend names, activity names, message previews)
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function ld(){try{var s=localStorage.getItem('gs-v3');if(s)return JSON.parse(s);}catch(e){}return{myActs:[],sessions:[],onboarded:false,profile:{},active:null,weeklyFocus:{weekKey:'',actIds:[]},archivedActs:[],collection:{pending:[],counts:{drop:0,leaf:0,petal:0,bee:0},trophies:[],awarded:[]},activityNotes:{},customCats:[],colorPalette:'green',lastWeeklyTs:0};}
-function sv(){_sessCache={_v:++_svVersion};try{localStorage.setItem('gs-v3',JSON.stringify({userId:supaUser?supaUser.id:null,myActs:myActs,sessions:sessions,onboarded:onboarded,profile:profile,active:active,weeklyFocus:weeklyFocus,archivedActs:archivedActs,collection:collection,activityNotes:activityNotes,customCats:customCats,colorPalette:colorPalette,calPlanned:calPlanned,calRoutines:calRoutines,lastWeeklyTs:lastWeeklyTs}));}catch(e){}if(supaUser)_scheduleSync();}
+function sv(){_sessCache={_v:++_svVersion};try{localStorage.setItem('gs-v3',JSON.stringify({userId:supaUser?supaUser.id:null,myActs:myActs,sessions:sessions,onboarded:onboarded,profile:profile,active:active,weeklyFocus:weeklyFocus,archivedActs:archivedActs,collection:collection,activityNotes:activityNotes,customCats:customCats,colorPalette:colorPalette,paletteManual:paletteManual,calPlanned:calPlanned,calRoutines:calRoutines,lastWeeklyTs:lastWeeklyTs}));}catch(e){}if(supaUser)_scheduleSync();}
 var _svVersion=0,_sessCache={_v:-1,_n:-1};
 function _sessFor(actId){if(_sessCache._v!==_svVersion||_sessCache._n!==sessions.length){_sessCache={_v:_svVersion,_n:sessions.length};for(var i=0;i<sessions.length;i++){var s=sessions[i];if(!_sessCache[s.actId])_sessCache[s.actId]=[];_sessCache[s.actId].push(s);}}return _sessCache[actId]||[];}
 var st=ld(), myActs=st.myActs, sessions=st.sessions, onboarded=st.onboarded, profile=st.profile, active=st.active;
@@ -109,6 +109,8 @@ var collection=st.collection||{pending:[],counts:{drop:0,leaf:0,petal:0,bee:0},t
 if(!collection.counts)collection.counts={drop:0,leaf:0,petal:0,bee:0};
 if(!collection.awarded)collection.awarded=[];
 var colorPalette=st.colorPalette||'green';
+// true once the user picks a theme themselves; until then it follows the season
+var paletteManual=!!st.paletteManual;
 var seedsExpanded=true;
 
 // ── PROJECTS / TREES (Phase 1) ────────────────────────
@@ -895,7 +897,7 @@ var SEAS = {
 function getSeason(){var m=new Date().getMonth();return Object.values(SEAS).find(function(s){return s.m.includes(m);})||SEAS.winter;}
 function getSeasonKey(){var m=new Date().getMonth();return Object.keys(SEAS).find(function(k){return SEAS[k].m.includes(m);})||'winter';}
 var SEASON_PALETTES={spring:'green',summer:'blue',autumn:'yellow',winter:'pink'};
-function syncSeasonPalette(){colorPalette=SEASON_PALETTES[getSeasonKey()]||'green';}
+function syncSeasonPalette(){if(paletteManual)return;colorPalette=SEASON_PALETTES[getSeasonKey()]||'green';}
 
 // ── HOME DECORATION ───────────────────────────────────
 function homeDecoSVG(sk){
@@ -2448,7 +2450,7 @@ document.getElementById('mp-palette').addEventListener('click',function(e){
   var dot=e.target.closest('.pal-dot');
   if(!dot)return;
   e.stopPropagation();
-  colorPalette=dot.dataset.pal;
+  colorPalette=dot.dataset.pal;paletteManual=true;
   applyPalette();
   sv();
 });
@@ -5974,7 +5976,7 @@ async function syncToSupabase(){
     var _r;
     _r=await _supa.from('user_state').upsert({
       user_id:uid,
-      data:{onboarded:onboarded,weeklyFocus:weeklyFocus,collection:collection,activityNotes:activityNotes,colorPalette:colorPalette,customCats:customCats,profile:profile,archivedActs:archivedActs,active:active,calPlanned:calPlanned,calRoutines:calRoutines,tombstones:_tombstones},
+      data:{onboarded:onboarded,weeklyFocus:weeklyFocus,collection:collection,activityNotes:activityNotes,colorPalette:colorPalette,paletteManual:paletteManual,customCats:customCats,profile:profile,archivedActs:archivedActs,active:active,calPlanned:calPlanned,calRoutines:calRoutines,tombstones:_tombstones},
       updated_at:new Date().toISOString()
     },{onConflict:'user_id'});
     if(_r&&_r.error){console.warn('Supabase sync: user_state',_r.error.message,_r.error.code);_syncHadError=true;}
@@ -6043,6 +6045,7 @@ async function loadFromSupabase(){
       if(d.collection)collection=d.collection;
       if(d.activityNotes)activityNotes=d.activityNotes;
       if(d.colorPalette)colorPalette=d.colorPalette;
+      if(d.paletteManual)paletteManual=true;
       if(d.customCats)customCats=d.customCats;
       if(d.profile)profile=d.profile;
       // Only a hard delete drops an archived seed — an 'arch' tombstone is what
@@ -6092,6 +6095,7 @@ async function loadFromSupabase(){
         if(loc.collection)collection=loc.collection;
         if(loc.customCats)customCats=loc.customCats;
         if(loc.colorPalette)colorPalette=loc.colorPalette;
+        if(loc.paletteManual)paletteManual=true;
         syncToSupabase(); // Upload their local data to Supabase for next time
       }
     }
@@ -6174,6 +6178,7 @@ async function checkProfile(){
       if(_loc.calRoutines)calRoutines=_loc.calRoutines.filter(function(r){return !_isDeleted(r.actId);});
       if(_loc.activityNotes)activityNotes=_loc.activityNotes;
       if(_loc.colorPalette)colorPalette=_loc.colorPalette;
+      if(_loc.paletteManual)paletteManual=true;
       bootApp();
     } else {
       _hideLoading();
@@ -6299,7 +6304,7 @@ async function doSignOut(){
   try{localStorage.removeItem('gs-tombstones');}catch(e){}
   _tombstones={};
   myActs.splice(0);sessions.splice(0);archivedActs.splice(0);
-  onboarded=false;profile={};active=null;
+  onboarded=false;profile={};active=null;paletteManual=false;
   weeklyFocus={weekKey:'',actIds:[]};activityNotes={};calPlanned=[];calRoutines=[];
   collection={pending:[],counts:{drop:0,leaf:0,petal:0,bee:0},trophies:[],awarded:[]};
   setTimeout(function(){_hideLoading();_showAuth();},350);
