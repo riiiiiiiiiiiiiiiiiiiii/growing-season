@@ -256,7 +256,7 @@ body.session-lock #s-home > *:not(#s-lock){display:none!important;}
 .iconbtn:active{background:var(--bg3);transform:scale(.94);}
 .iconbtn.back{color:var(--tx2);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
 /* Drawn chevron for back / prev / next: the ‹ › glyphs sit low in the line and never centre on a title */
-.chev{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+.chev{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
 .nb-flip{display:inline-flex;align-items:center;justify-content:center;padding:0;}
 .nb-flip .chev{width:16px;height:16px;}
 

@@ -1,4 +1,4 @@
-var CHEV_L='<svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',CHEV_R='<svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+var CHEV_L='<svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',CHEV_R='<svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 function togglePw(id,btn){var inp=document.getElementById(id);var show=inp.type==='password';inp.type=show?'text':'password';btn.style.opacity=show?'1':'.5';}
 document.addEventListener('DOMContentLoaded', function() {
 
@@ -1395,7 +1395,7 @@ function _peAccountHtml(u){
 function openProfileEdit(){
   var tmpEmoji=profile.emoji||'🌱';
   var sh=document.getElementById('ed-sh');
-  sh.innerHTML='<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">'
+  sh.innerHTML='<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">'
     +'<button id="pe-back" class="iconbtn back" aria-label="Back">'+CHEV_L+'</button>'
     +'<div style="font-family:var(--serif);font-size:17px;font-weight:700;">Edit profile</div>'
     +'</div>'
