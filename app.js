@@ -1409,7 +1409,8 @@ function openProfileEdit(){
   var sh=document.getElementById('ed-sh');
   sh.innerHTML='<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">'
     +'<button id="pe-back" class="iconbtn back" aria-label="Back">'+CHEV_L+'</button>'
-    +'<div style="font-family:var(--serif);font-size:17px;font-weight:700;">Edit profile</div>'
+    +'<div style="flex:1;font-family:var(--serif);font-size:17px;font-weight:700;">Edit profile</div>'
+    +'<button id="pe-close" class="iconbtn" aria-label="Close">×</button>'
     +'</div>'
     +'<div id="pe-account-section">'+(supaUser&&profile.username?_peAccountHtml(profile.username):'')+'</div>'
     +'<div style="font-size:12px;font-weight:600;color:var(--tx3);margin-bottom:8px;">Your name</div>'
@@ -1441,11 +1442,9 @@ function openProfileEdit(){
     sv();closeEd();rHome();
   });
   sh.appendChild(saveBtn);
-  var cancelBtn=document.createElement('button');cancelBtn.className='btn btn-s';cancelBtn.style.marginTop='20px';cancelBtn.textContent='Cancel';
-  cancelBtn.addEventListener('click',closeEd);
-  sh.appendChild(cancelBtn);
+  document.getElementById('pe-close').addEventListener('click',closeEd);
   if(supaUser){
-    var signOutBtn=document.createElement('button');signOutBtn.className='btn btn-s';signOutBtn.style.cssText='margin-top:8px;color:#EF4444;';signOutBtn.textContent='Sign out';
+    var signOutBtn=document.createElement('button');signOutBtn.className='btn btn-s';signOutBtn.style.cssText='margin-top:20px;color:#EF4444;';signOutBtn.textContent='Sign out';
     signOutBtn.addEventListener('click',function(){closeEd();doSignOut();});
     sh.appendChild(signOutBtn);
     var resetTxt=document.createElement('div');resetTxt.style.cssText='margin-top:12px;font-size:11px;color:#EF4444;text-align:center;cursor:pointer;';resetTxt.textContent='Erase my data';
