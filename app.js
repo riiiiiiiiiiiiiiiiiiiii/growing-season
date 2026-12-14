@@ -1416,7 +1416,7 @@ function openProfileEdit(){
     +'<input id="pe-name" class="sinp" placeholder="e.g. Sillyblackcat" style="width:100%;font-size:16px;margin-bottom:18px;" maxlength="30">'
     +'<div style="font-size:12px;font-weight:600;color:var(--tx3);margin-bottom:10px;">Your emblem</div>'
     +'<div id="pe-em-grid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:20px;"></div>';
-  document.getElementById('pe-back').addEventListener('click',function(){_ovHandoff();closeEd();openMenuPanel();});
+  document.getElementById('pe-back').addEventListener('click',function(){_morphSheets('ed-ov','menu-ov',openMenuPanel);});
   var peNameEl=document.getElementById('pe-name');peNameEl.value=profile.name||'';
   var grid=document.getElementById('pe-em-grid');
   PROF_EMOJIS.forEach(function(em){
@@ -1457,7 +1457,7 @@ function openProfileEdit(){
       if(res.data&&res.data.username&&res.data.username!==profile.username){profile.username=res.data.username;sec.innerHTML=_peAccountHtml(res.data.username);}
     }).catch(function(){});
   }
-  requestAnimationFrame(function(){document.getElementById('ed-ov').classList.add('on');});
+  document.getElementById('ed-ov').classList.add('on');
 }
 // ── NOTES ─────────────────────────────────────────────
 var NOTE_SECTIONS=[
@@ -2440,6 +2440,49 @@ function _ovHandoff(){
   document.body.classList.add('ov-swap');
   clearTimeout(_ovSwapT);_ovSwapT=setTimeout(function(){document.body.classList.remove('ov-swap');},350);
 }
+// Morph one sheet into another: the card keeps its place and grows (or
+// shrinks) to the next sheet's size while the content cross-fades, instead
+// of one card vanishing and a differently sized one appearing elsewhere.
+// open() must put the target overlay 'on' synchronously.
+function _morphSheets(fromOvId,toOvId,open){
+  var fromOv=document.getElementById(fromOvId),toOv=document.getElementById(toOvId);
+  var fromSh=fromOv&&fromOv.querySelector('.sh'),toSh=toOv&&toOv.querySelector('.sh');
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!fromSh||!toSh||!toSh.animate||reduce){_ovHandoff();fromOv.classList.remove('on');open();return;}
+  var a=fromSh.getBoundingClientRect();
+  _ovHandoff();
+  open();
+  // measure the target at rest (no slide-up offset)
+  toSh.style.transition='none';toSh.style.transform='none';toSh.style.opacity='1';
+  var b=toSh.getBoundingClientRect();
+  var R=getComputedStyle(toSh).borderRadius||'22px';
+  var ease='cubic-bezier(.2,.8,.2,1)',dur=300;
+  function inset(r,box){return 'inset('+(r.top-box.top)+'px '+(box.right-r.right)+'px '+(box.bottom-r.bottom)+'px '+(r.left-box.left)+'px round '+R+')';}
+  function fade(el,from,to,o){Array.prototype.forEach.call(el.children,function(c){c.animate([{opacity:from},{opacity:to}],o);});}
+  function tidy(el){el.style.transition='';el.style.transform='';el.style.opacity='';}
+  if(b.height>=a.height){
+    // grow: the new sheet starts clipped to the old card's box and opens out
+    fromOv.classList.remove('on');
+    toSh.animate([{clipPath:inset(a,b)},{clipPath:'inset(0px 0px 0px 0px round '+R+')'}],{duration:dur,easing:ease});
+    fade(toSh,0,1,{duration:dur*.6,delay:dur*.25,easing:'ease-out',fill:'backwards'});
+    setTimeout(function(){tidy(toSh);},dur+20);
+  }else{
+    // shrink: the old sheet closes down onto the new card, then hands over
+    fromOv.style.background='transparent';
+    fromSh.style.transition='none';
+    fade(fromSh,1,0,{duration:dur*.4,easing:'ease-out',fill:'forwards'});
+    fade(toSh,0,1,{duration:dur*.5,delay:dur*.6,easing:'ease-out',fill:'backwards'});
+    var an=fromSh.animate([{clipPath:'inset(0px 0px 0px 0px round '+R+')'},{clipPath:inset(b,a)}],{duration:dur,easing:ease,fill:'forwards'});
+    an.onfinish=function(){
+      _ovHandoff();fromOv.classList.remove('on');
+      requestAnimationFrame(function(){
+        fromOv.style.background='';fromSh.style.transition='';an.cancel();
+        fromSh.getAnimations({subtree:true}).forEach(function(x){x.cancel();});
+        tidy(toSh);
+      });
+    };
+  }
+}
 function closeMenuPanel(handoff){
   if(handoff)_ovHandoff();
   document.getElementById('menu-ov').classList.remove('on');
@@ -2451,10 +2494,10 @@ document.getElementById('menu-ov').addEventListener('click',function(e){if(e.tar
   var ov=document.getElementById(oid);
   if(ov)ov.addEventListener('click',function(e){if(e.target!==this)return;if(oid==='notes-ov'&&_nbPendingCommit)_nbPendingCommit();ov.classList.remove('on');});
 });
-document.getElementById('mp-profile').addEventListener('click',function(){closeMenuPanel(true);openProfileEdit();});
+document.getElementById('mp-profile').addEventListener('click',function(){_morphSheets('menu-ov','ed-ov',openProfileEdit);});
 document.getElementById('mp-signin').addEventListener('click',function(){closeMenuPanel();goToSignIn();});
-document.getElementById('mp-collect').addEventListener('click',function(){closeMenuPanel(true);openCollect();});
-document.getElementById('mp-cal').addEventListener('click',function(){closeMenuPanel(true);openCalendar();});
+document.getElementById('mp-collect').addEventListener('click',function(){_morphSheets('menu-ov','collect-ov',openCollect);});
+document.getElementById('mp-cal').addEventListener('click',function(){_morphSheets('menu-ov','cal-ov',openCalendar);});
 // v2 section links (home)
 document.querySelectorAll('#s-home .v2-sec-link,#s-home .v2-sec-hdr-clickable').forEach(function(el){
   el.addEventListener('click',function(){
@@ -2464,7 +2507,7 @@ document.querySelectorAll('#s-home .v2-sec-link,#s-home .v2-sec-hdr-clickable').
     else if(a==='open-today')openTodayOverview();
   });
 });
-document.getElementById('mp-notes').addEventListener('click',function(){closeMenuPanel(true);openNotes();});
+document.getElementById('mp-notes').addEventListener('click',function(){_morphSheets('menu-ov','notes-ov',openNotes);});
 document.getElementById('mp-palette').addEventListener('click',function(e){
   var dot=e.target.closest('.pal-dot');
   if(!dot)return;
