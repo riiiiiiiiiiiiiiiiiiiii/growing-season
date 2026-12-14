@@ -151,6 +151,8 @@ body.session-lock #s-home > *:not(#s-lock){display:none!important;}
 /* sheet-to-sheet handoff (see _ovHandoff): backdrop swaps instantly, outgoing card vanishes, incoming card still slides in */
 body.ov-swap .ov{transition:none;}
 body.ov-swap .ov:not(.on) .sh{transition:none;}
+/* incoming card is solid from its first frame (no see-through ghost), it just slides up */
+body.ov-swap .ov.on .sh{transition:transform .2s cubic-bezier(.2,.8,.2,1);}
 .sh{background:var(--bg);border-radius:22px;padding:26px 22px;width:100%;max-width:400px;max-height:88vh;overflow-y:auto;box-shadow:0 4px 20px rgba(60,44,20,.10),0 12px 40px rgba(60,44,20,.14);transform:translateY(16px);opacity:0;transition:transform .22s cubic-bezier(.25,.46,.45,.94),opacity .18s ease;}
 .pq-q{font-family:var(--serif);font-size:19px;font-weight:700;margin-bottom:4px;}
 .pq-sub{font-size:13px;color:var(--tx2);margin-bottom:14px;}
@@ -300,7 +302,9 @@ body.ov-swap .ov:not(.on) .sh{transition:none;}
 .notes-act-group{font-size:12px;color:var(--tx3);font-weight:600;margin:6px 4px 8px;}
 .notes-act-preview{font-size:12px;color:var(--tx3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;}
 .mp-row{display:flex;align-items:center;gap:12px;padding:12px 10px;cursor:pointer;font-size:14px;font-weight:500;color:var(--tx);border-radius:12px;transition:background .14s;}
-.mp-row:hover,.mp-row:active{background:var(--bg2);}
+.mp-row:hover,#mp-profile:hover{background:var(--bg2);}
+/* press feedback lands on mousedown, before the click opens anything */
+.mp-row:active,#mp-profile:active{background:var(--bg3);transition:none;}
 .mp-em{font-size:20px;flex-shrink:0;width:26px;text-align:center;}
 .collect-pending-banner{background:var(--bg2);border:none;border-left:3px solid var(--su);border-radius:0 14px 14px 0;padding:14px 16px;margin-bottom:18px;}
 .collect-pending-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;}

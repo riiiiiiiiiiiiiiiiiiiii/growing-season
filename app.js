@@ -1418,8 +1418,6 @@ function openProfileEdit(){
     +'<div id="pe-em-grid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:20px;"></div>';
   document.getElementById('pe-back').addEventListener('click',function(){_ovHandoff();closeEd();openMenuPanel();});
   var peNameEl=document.getElementById('pe-name');peNameEl.value=profile.name||'';
-  // Desktop only: on touch screens focusing would pop the keyboard mid-animation
-  if(!(window.matchMedia&&matchMedia('(pointer:coarse)').matches))setTimeout(function(){peNameEl.select();},260);
   var grid=document.getElementById('pe-em-grid');
   PROF_EMOJIS.forEach(function(em){
     var btn=document.createElement('div');
