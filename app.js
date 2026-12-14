@@ -1499,7 +1499,9 @@ function _calMidnight(d){var m=new Date(d);m.setHours(0,0,0,0);return m;}
 function _calWeekMon(offset){var n=new Date();n.setHours(0,0,0,0);var dow=n.getDay();var diff=dow===0?-6:1-dow;n.setDate(n.getDate()+diff+(offset||0)*7);return n;}
 function _fmtHour(h){if(h==null)return 'Any time';return (h<10?'0':'')+h+':00';}
 
-function openCalendar(){
+var _calFromMenu=false;
+function openCalendar(fromMenu){
+  _calFromMenu=!!fromMenu;
   _calWeekOffset=0;
   var sh=document.getElementById('cal-sh');
   sh.style.cssText='max-width:480px;padding:20px 18px 28px;';
@@ -1529,7 +1531,15 @@ function renderCalWeek(){
   var titleLbl=document.createElement('div');titleLbl.style.cssText='font-family:var(--serif);font-size:20px;font-weight:700;';titleLbl.textContent='Calendar';
   var closeBtn=document.createElement('button');closeBtn.className='iconbtn';closeBtn.setAttribute('aria-label','Close');closeBtn.textContent='×';
   closeBtn.addEventListener('click',function(){document.getElementById('cal-ov').classList.remove('on');});
-  titleRow.appendChild(titleLbl);titleRow.appendChild(closeBtn);
+  if(_calFromMenu){
+    // opened from the profile menu: ‹ goes back to it (same as Edit profile)
+    var calLeft=document.createElement('div');calLeft.style.cssText='display:flex;align-items:center;gap:8px;';
+    var calBack=document.createElement('button');calBack.className='iconbtn back';calBack.setAttribute('aria-label','Back');calBack.innerHTML=CHEV_L;
+    calBack.addEventListener('click',function(){_morphSheets('cal-ov','menu-ov',openMenuPanel);});
+    calLeft.appendChild(calBack);calLeft.appendChild(titleLbl);
+    titleRow.appendChild(calLeft);
+  }else titleRow.appendChild(titleLbl);
+  titleRow.appendChild(closeBtn);
   topBar.appendChild(titleRow);
 
   var dowHdr=document.createElement('div');
@@ -2062,14 +2072,17 @@ function checkCalPlanned(){
 
 // Search state lives across the list and editor, reset each time the sheet opens
 var _notesSearch='',_notesSearchOpen=false;
-function openNotes(){_notesSearch='';_notesSearchOpen=false;rNotesList();document.getElementById('notes-ov').classList.add('on');}
+var _notesFromMenu=false,_notesAtList=false;
+function openNotes(fromMenu){_notesFromMenu=!!fromMenu;_notesSearch='';_notesSearchOpen=false;rNotesList();document.getElementById('notes-ov').classList.add('on');}
 function closeNotes(){if(_nbPendingCommit)_nbPendingCommit();document.getElementById('notes-ov').classList.remove('on');}
 function rNotesList(){
   _nbShutChipMenu();
   _nbPendingCommit=null;
   var nb=document.getElementById('notes-body');nb.ontouchstart=nb.ontouchend=null;
   document.getElementById('notes-title').textContent='Notes';
-  document.getElementById('btn-notes-back').style.display='none';
+  _notesAtList=true;
+  // top level: ‹ only when opened from the profile menu, and it goes back there
+  document.getElementById('btn-notes-back').style.display=_notesFromMenu?'':'none';
   var body=document.getElementById('notes-body');body.innerHTML='';
   // Personal card at top
   var meName=(profile&&profile.name)?profile.name:'Me';
@@ -2275,7 +2288,7 @@ var _noteBackFn=null,_nbPendingCommit=null,_nbCloseChipMenu=null,_nbChipOwner=nu
 function _nbShutChipMenu(){if(_nbCloseChipMenu)_nbCloseChipMenu();}
 function rNoteEditor(a,day){
   document.getElementById('notes-title').textContent=a.emoji+' '+a.name;
-  document.getElementById('btn-notes-back').style.display='';
+  document.getElementById('btn-notes-back').style.display='';_notesAtList=false;
   var cats=(a._personal?PERSONAL_NOTE_SECTIONS:NOTE_SECTIONS).map(function(sec){return sec.key;});
   _nbShutChipMenu();
   var pages=_getNotePages(a.id);_flushNoteMigration();
@@ -2424,7 +2437,7 @@ function rNoteEditor(a,day){
   };
 }
 document.getElementById('btn-notes-close').addEventListener('click',closeNotes);
-document.getElementById('btn-notes-back').addEventListener('click',function(){_transitionNotesBody(function(){if(_noteBackFn)_noteBackFn();else rNotesList();});});
+document.getElementById('btn-notes-back').addEventListener('click',function(){if(_notesAtList){_morphSheets('notes-ov','menu-ov',openMenuPanel);return;}_transitionNotesBody(function(){if(_noteBackFn)_noteBackFn();else rNotesList();});});
 document.getElementById('btn-cal-close').addEventListener('click',function(){document.getElementById('cal-ov').classList.remove('on');});
 
 function openMenuPanel(){
@@ -2497,7 +2510,7 @@ document.getElementById('menu-ov').addEventListener('click',function(e){if(e.tar
 document.getElementById('mp-profile').addEventListener('click',function(){_morphSheets('menu-ov','ed-ov',openProfileEdit);});
 document.getElementById('mp-signin').addEventListener('click',function(){closeMenuPanel();goToSignIn();});
 document.getElementById('mp-collect').addEventListener('click',function(){_morphSheets('menu-ov','collect-ov',openCollect);});
-document.getElementById('mp-cal').addEventListener('click',function(){_morphSheets('menu-ov','cal-ov',openCalendar);});
+document.getElementById('mp-cal').addEventListener('click',function(){_morphSheets('menu-ov','cal-ov',function(){openCalendar(true);});});
 // v2 section links (home)
 document.querySelectorAll('#s-home .v2-sec-link,#s-home .v2-sec-hdr-clickable').forEach(function(el){
   el.addEventListener('click',function(){
@@ -2507,7 +2520,7 @@ document.querySelectorAll('#s-home .v2-sec-link,#s-home .v2-sec-hdr-clickable').
     else if(a==='open-today')openTodayOverview();
   });
 });
-document.getElementById('mp-notes').addEventListener('click',function(){_morphSheets('menu-ov','notes-ov',openNotes);});
+document.getElementById('mp-notes').addEventListener('click',function(){_morphSheets('menu-ov','notes-ov',function(){openNotes(true);});});
 document.getElementById('mp-palette').addEventListener('click',function(e){
   var dot=e.target.closest('.pal-dot');
   if(!dot)return;
