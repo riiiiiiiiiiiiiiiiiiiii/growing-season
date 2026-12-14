@@ -254,7 +254,12 @@ body.session-lock #s-home > *:not(#s-lock){display:none!important;}
 .iconbtn{background:none;border:none;font-size:22px;line-height:1;cursor:pointer;color:var(--tx3);padding:6px 10px;margin:-6px -10px;border-radius:8px;touch-action:manipulation;transition:background .12s,color .12s,transform .12s;-webkit-tap-highlight-color:transparent;}
 .iconbtn:hover{background:var(--bg2);color:var(--tx2);}
 .iconbtn:active{background:var(--bg3);transform:scale(.94);}
-.iconbtn.back{color:var(--tx2);}
+.iconbtn.back{color:var(--tx2);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+/* Drawn chevron for back / prev / next: the ‹ › glyphs sit low in the line and never centre on a title */
+.chev{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+.nb-flip{display:inline-flex;align-items:center;justify-content:center;padding:0;}
+.nb-flip .chev{width:16px;height:16px;}
+
 .nb{transition:transform .16s cubic-bezier(.34,1.4,.64,1);}
 .nb:active{transform:scale(.93);}
 .fab{transition:transform .18s cubic-bezier(.34,1.4,.64,1),box-shadow .18s;}

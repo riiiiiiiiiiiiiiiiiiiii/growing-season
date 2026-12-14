@@ -1,3 +1,4 @@
+var CHEV_L='<svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',CHEV_R='<svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 function togglePw(id,btn){var inp=document.getElementById(id);var show=inp.type==='password';inp.type=show?'text':'password';btn.style.opacity=show?'1':'.5';}
 document.addEventListener('DOMContentLoaded', function() {
 
@@ -1392,8 +1393,8 @@ function _peAccountHtml(u){
 function openProfileEdit(){
   var tmpEmoji=profile.emoji||'🌱';
   var sh=document.getElementById('ed-sh');
-  sh.innerHTML='<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">'
-    +'<button id="pe-back" aria-label="Back" style="background:none;border:none;font-size:24px;line-height:1;padding:0 4px 0 0;cursor:pointer;color:var(--tx2);">‹</button>'
+  sh.innerHTML='<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">'
+    +'<button id="pe-back" class="iconbtn back" aria-label="Back">'+CHEV_L+'</button>'
     +'<div style="font-family:var(--serif);font-size:17px;font-weight:700;">Edit profile</div>'
     +'</div>'
     +'<div id="pe-account-section">'+(supaUser&&profile.username?_peAccountHtml(profile.username):'')+'</div>'
@@ -1646,7 +1647,7 @@ function renderCalWeekDetails(mon,wkSess){
   topRow.appendChild(lbl);topRow.appendChild(closeBtn);
   var dateRow=document.createElement('div');dateRow.style.cssText='display:flex;align-items:center;gap:16px;';
   var backBtn=document.createElement('button');
-  backBtn.className='iconbtn back';backBtn.setAttribute('aria-label','Back');backBtn.textContent='‹';
+  backBtn.className='iconbtn back';backBtn.setAttribute('aria-label','Back');backBtn.innerHTML=CHEV_L;
   backBtn.addEventListener('click',function(){sh.style.cssText='max-width:480px;padding:28px 20px 28px;';_transitionSheet(sh,renderCalWeek);});
   var titleWrap=document.createElement('div');titleWrap.style.cssText='flex:1;min-width:0;font-size:14px;font-weight:500;color:var(--tx2);';
   titleWrap.textContent=MNAMES[mon.getMonth()]+' '+mon.getDate()+'–'+sun.getDate();
@@ -1736,7 +1737,7 @@ function renderCalDay(dateObj){
   navHdr.style.cssText='display:flex;align-items:center;gap:16px;padding:16px 16px 18px;border-bottom:.5px solid var(--bg2);flex-shrink:0;background:var(--bg);';
   var backBtn=document.createElement('button');
   backBtn.className='iconbtn back';backBtn.setAttribute('aria-label','Back');
-  backBtn.textContent='‹';
+  backBtn.innerHTML=CHEV_L;
   backBtn.addEventListener('click',function(){sh.style.cssText='max-width:480px;padding:20px 18px 28px;';_transitionSheet(sh,renderCalWeek);});
   var titleWrap=document.createElement('div');titleWrap.style.cssText='flex:1;min-width:0;';
   if(isToday){var todayLbl=document.createElement('div');todayLbl.style.cssText='font-size:12px;font-weight:600;color:var(--co);';todayLbl.textContent='Today';titleWrap.appendChild(todayLbl);}
@@ -1746,10 +1747,10 @@ function renderCalDay(dateObj){
   var calDayCloseBtn=document.createElement('button');calDayCloseBtn.className='iconbtn';calDayCloseBtn.setAttribute('aria-label','Close');calDayCloseBtn.textContent='×';
   calDayCloseBtn.addEventListener('click',function(){document.getElementById('cal-ov').classList.remove('on');});
   var navBtns=document.createElement('div');navBtns.style.cssText='display:flex;gap:4px;flex-shrink:0;';
-  ['‹','›'].forEach(function(ar,i){
+  [0,1].forEach(function(_,i){
     var b=document.createElement('button');b.style.cssText='background:var(--bg2);border:var(--br);border-radius:8px;width:34px;height:34px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh);touch-action:manipulation;';
     b.setAttribute('aria-label',i===0?'Previous day':'Next day');
-    b.textContent=ar;
+    b.innerHTML=i===0?CHEV_L:CHEV_R;
     b.addEventListener('click',function(){
       var nd=new Date(_calDayDate);nd.setDate(nd.getDate()+(i===0?-1:1));
       var earliest=_calWeekMon(-2);
@@ -2262,7 +2263,7 @@ var _noteBackFn=null,_nbPendingCommit=null,_nbCloseChipMenu=null,_nbChipOwner=nu
 function _nbShutChipMenu(){if(_nbCloseChipMenu)_nbCloseChipMenu();}
 function rNoteEditor(a,day){
   document.getElementById('notes-title').textContent=a.emoji+' '+a.name;
-  document.getElementById('btn-notes-back').style.display='block';
+  document.getElementById('btn-notes-back').style.display='';
   var cats=(a._personal?PERSONAL_NOTE_SECTIONS:NOTE_SECTIONS).map(function(sec){return sec.key;});
   _nbShutChipMenu();
   var pages=_getNotePages(a.id);_flushNoteMigration();
@@ -2284,9 +2285,9 @@ function rNoteEditor(a,day){
   var o={weekday:'short',month:'short',day:'numeric'};if(new Date(t).getFullYear()!==new Date().getFullYear())o.year='numeric';
   var label=diff===0?'Today':diff===1?'Yesterday':new Date(t).toLocaleDateString('en-US',o);
   var nav=document.createElement('div');nav.className='nb-nav';
-  nav.innerHTML='<button type="button" class="nb-flip" data-dir="-1" aria-label="Previous page"'+(idx>0?'':' disabled')+'>‹</button>'
+  nav.innerHTML='<button type="button" class="nb-flip" data-dir="-1" aria-label="Previous page"'+(idx>0?'':' disabled')+'>'+CHEV_L+'</button>'
     +'<div class="nb-day"><div>'+label+'</div><div class="nb-pg">Page '+(idx+1)+' of '+days.length+'</div></div>'
-    +'<button type="button" class="nb-flip" data-dir="1" aria-label="Next page"'+(idx<days.length-1?'':' disabled')+'>›</button>';
+    +'<button type="button" class="nb-flip" data-dir="1" aria-label="Next page"'+(idx<days.length-1?'':' disabled')+'>'+CHEV_R+'</button>';
   body.appendChild(nav);
   var list=document.createElement('div');list.className='nb-page';body.appendChild(list);
   var addRow=document.createElement('button');addRow.type='button';addRow.className='nb-add';addRow.textContent='+ New paragraph';body.appendChild(addRow);
