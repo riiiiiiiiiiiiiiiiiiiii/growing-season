@@ -1,4 +1,4 @@
-var CHEV_L='<svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',CHEV_R='<svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+var CHEV_L='<svg class="chev" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',CHEV_R='<svg class="chev" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 function togglePw(id,btn){var inp=document.getElementById(id);var show=inp.type==='password';inp.type=show?'text':'password';btn.style.opacity=show?'1':'.5';}
 document.addEventListener('DOMContentLoaded', function() {
 
@@ -94,7 +94,7 @@ function genUUID(){if(crypto.randomUUID)return crypto.randomUUID();return'xxxxxx
 // Escape untrusted text for innerHTML interpolation (friend names, activity names, message previews)
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function ld(){try{var s=localStorage.getItem('gs-v3');if(s)return JSON.parse(s);}catch(e){}return{myActs:[],sessions:[],onboarded:false,profile:{},active:null,weeklyFocus:{weekKey:'',actIds:[]},archivedActs:[],collection:{pending:[],counts:{drop:0,leaf:0,petal:0,bee:0},trophies:[],awarded:[]},activityNotes:{},customCats:[],colorPalette:'green',lastWeeklyTs:0};}
-function sv(){_sessCache={_v:++_svVersion};try{localStorage.setItem('gs-v3',JSON.stringify({userId:supaUser?supaUser.id:null,myActs:myActs,sessions:sessions,onboarded:onboarded,profile:profile,active:active,weeklyFocus:weeklyFocus,archivedActs:archivedActs,collection:collection,activityNotes:activityNotes,customCats:customCats,colorPalette:colorPalette,paletteManual:paletteManual,calPlanned:calPlanned,calRoutines:calRoutines,lastWeeklyTs:lastWeeklyTs}));}catch(e){}if(supaUser)_scheduleSync();}
+function sv(){_sessCache={_v:++_svVersion};try{localStorage.setItem('gs-v3',JSON.stringify({userId:supaUser?supaUser.id:null,myActs:myActs,sessions:sessions,onboarded:onboarded,profile:profile,active:active,weeklyFocus:weeklyFocus,archivedActs:archivedActs,collection:collection,activityNotes:activityNotes,customCats:customCats,colorPalette:colorPalette,paletteManual:paletteManual,paletteTs:paletteTs,calPlanned:calPlanned,calRoutines:calRoutines,lastWeeklyTs:lastWeeklyTs}));}catch(e){}if(supaUser)_scheduleSync();}
 var _svVersion=0,_sessCache={_v:-1,_n:-1};
 function _sessFor(actId){if(_sessCache._v!==_svVersion||_sessCache._n!==sessions.length){_sessCache={_v:_svVersion,_n:sessions.length};for(var i=0;i<sessions.length;i++){var s=sessions[i];if(!_sessCache[s.actId])_sessCache[s.actId]=[];_sessCache[s.actId].push(s);}}return _sessCache[actId]||[];}
 var st=ld(), myActs=st.myActs, sessions=st.sessions, onboarded=st.onboarded, profile=st.profile, active=st.active;
@@ -111,6 +111,18 @@ if(!collection.awarded)collection.awarded=[];
 var colorPalette=st.colorPalette||'green';
 // true once the user picks a theme themselves; until then it follows the season
 var paletteManual=!!st.paletteManual;
+// When the user last picked a theme. The newest pick wins, whether it comes
+// from this device or the account, so an upload cut short by a refresh (or a
+// stale server copy) can't put the old colour back. Kept in its own key too,
+// so it survives anything that rewrites gs-v3.
+var paletteTs=st.paletteTs||0;
+try{var _thm=JSON.parse(localStorage.getItem('gs-theme')||'null');if(_thm&&_thm.pal&&(_thm.ts||0)>=paletteTs){colorPalette=_thm.pal;paletteTs=_thm.ts||0;paletteManual=true;}}catch(e){}
+function _takePalette(src){
+  if(!src||!src.colorPalette)return;
+  var ts=src.paletteTs||0;
+  if(ts>paletteTs){colorPalette=src.colorPalette;paletteTs=ts;paletteManual=true;}
+  else if(!paletteManual){colorPalette=src.colorPalette;if(src.paletteManual)paletteManual=true;}
+}
 var seedsExpanded=true;
 
 // ── PROJECTS / TREES (Phase 1) ────────────────────────
@@ -2459,7 +2471,8 @@ document.getElementById('mp-palette').addEventListener('click',function(e){
   var dot=e.target.closest('.pal-dot');
   if(!dot)return;
   e.stopPropagation();
-  colorPalette=dot.dataset.pal;paletteManual=true;
+  colorPalette=dot.dataset.pal;paletteManual=true;paletteTs=Date.now();
+  try{localStorage.setItem('gs-theme',JSON.stringify({pal:colorPalette,ts:paletteTs}));}catch(e){}
   applyPalette();
   sv();
 });
@@ -5985,7 +5998,7 @@ async function syncToSupabase(){
     var _r;
     _r=await _supa.from('user_state').upsert({
       user_id:uid,
-      data:{onboarded:onboarded,weeklyFocus:weeklyFocus,collection:collection,activityNotes:activityNotes,colorPalette:colorPalette,paletteManual:paletteManual,customCats:customCats,profile:profile,archivedActs:archivedActs,active:active,calPlanned:calPlanned,calRoutines:calRoutines,tombstones:_tombstones},
+      data:{onboarded:onboarded,weeklyFocus:weeklyFocus,collection:collection,activityNotes:activityNotes,colorPalette:colorPalette,paletteManual:paletteManual,paletteTs:paletteTs,customCats:customCats,profile:profile,archivedActs:archivedActs,active:active,calPlanned:calPlanned,calRoutines:calRoutines,tombstones:_tombstones},
       updated_at:new Date().toISOString()
     },{onConflict:'user_id'});
     if(_r&&_r.error){console.warn('Supabase sync: user_state',_r.error.message,_r.error.code);_syncHadError=true;}
@@ -6053,8 +6066,7 @@ async function loadFromSupabase(){
       if(d.weeklyFocus)weeklyFocus=d.weeklyFocus;
       if(d.collection)collection=d.collection;
       if(d.activityNotes)activityNotes=d.activityNotes;
-      if(d.colorPalette)colorPalette=d.colorPalette;
-      if(d.paletteManual)paletteManual=true;
+      _takePalette(d);
       if(d.customCats)customCats=d.customCats;
       if(d.profile)profile=d.profile;
       // Only a hard delete drops an archived seed — an 'arch' tombstone is what
@@ -6103,8 +6115,7 @@ async function loadFromSupabase(){
         if(loc.activityNotes)activityNotes=loc.activityNotes;
         if(loc.collection)collection=loc.collection;
         if(loc.customCats)customCats=loc.customCats;
-        if(loc.colorPalette)colorPalette=loc.colorPalette;
-        if(loc.paletteManual)paletteManual=true;
+        _takePalette(loc);
         syncToSupabase(); // Upload their local data to Supabase for next time
       }
     }
@@ -6186,8 +6197,7 @@ async function checkProfile(){
       if(_loc.calPlanned)calPlanned=_loc.calPlanned.filter(function(ev){return !_isDeleted(ev.actId);});
       if(_loc.calRoutines)calRoutines=_loc.calRoutines.filter(function(r){return !_isDeleted(r.actId);});
       if(_loc.activityNotes)activityNotes=_loc.activityNotes;
-      if(_loc.colorPalette)colorPalette=_loc.colorPalette;
-      if(_loc.paletteManual)paletteManual=true;
+      _takePalette(_loc);
       bootApp();
     } else {
       _hideLoading();
@@ -6313,7 +6323,8 @@ async function doSignOut(){
   try{localStorage.removeItem('gs-tombstones');}catch(e){}
   _tombstones={};
   myActs.splice(0);sessions.splice(0);archivedActs.splice(0);
-  onboarded=false;profile={};active=null;paletteManual=false;
+  onboarded=false;profile={};active=null;paletteManual=false;paletteTs=0;
+  try{localStorage.removeItem('gs-theme');}catch(e){}
   weeklyFocus={weekKey:'',actIds:[]};activityNotes={};calPlanned=[];calRoutines=[];
   collection={pending:[],counts:{drop:0,leaf:0,petal:0,bee:0},trophies:[],awarded:[]};
   setTimeout(function(){_hideLoading();_showAuth();},350);
