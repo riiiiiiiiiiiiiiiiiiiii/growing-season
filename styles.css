@@ -148,6 +148,9 @@ body.session-lock #s-home > *:not(#s-lock){display:none!important;}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,0);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px;transition:background .25s ease;pointer-events:none;}
 .ov.on{background:rgba(0,0,0,.55);pointer-events:all;}
 .ov.on .sh{transform:translateY(0);opacity:1;}
+/* sheet-to-sheet handoff (see _ovHandoff): backdrop swaps instantly, outgoing card vanishes, incoming card still slides in */
+body.ov-swap .ov{transition:none;}
+body.ov-swap .ov:not(.on) .sh{transition:none;}
 .sh{background:var(--bg);border-radius:22px;padding:26px 22px;width:100%;max-width:400px;max-height:88vh;overflow-y:auto;box-shadow:0 4px 20px rgba(60,44,20,.10),0 12px 40px rgba(60,44,20,.14);transform:translateY(16px);opacity:0;transition:transform .22s cubic-bezier(.25,.46,.45,.94),opacity .18s ease;}
 .pq-q{font-family:var(--serif);font-size:19px;font-weight:700;margin-bottom:4px;}
 .pq-sub{font-size:13px;color:var(--tx2);margin-bottom:14px;}

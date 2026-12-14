@@ -1404,7 +1404,7 @@ function openProfileEdit(){
     +'<input id="pe-name" class="sinp" placeholder="e.g. Sillyblackcat" style="width:100%;font-size:16px;margin-bottom:18px;" maxlength="30">'
     +'<div style="font-size:12px;font-weight:600;color:var(--tx3);margin-bottom:10px;">Your emblem</div>'
     +'<div id="pe-em-grid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:20px;"></div>';
-  document.getElementById('pe-back').addEventListener('click',function(){closeEd();openMenuPanel();});
+  document.getElementById('pe-back').addEventListener('click',function(){_ovHandoff();closeEd();openMenuPanel();});
   var peNameEl=document.getElementById('pe-name');peNameEl.value=profile.name||'';
   // Desktop only: on touch screens focusing would pop the keyboard mid-animation
   if(!(window.matchMedia&&matchMedia('(pointer:coarse)').matches))setTimeout(function(){peNameEl.select();},260);
@@ -2422,7 +2422,16 @@ function openMenuPanel(){
   var nm=document.getElementById('mp-name');if(nm)nm.textContent=profile&&profile.name?profile.name:'My profile';
   document.getElementById('menu-ov').classList.add('on');
 }
-function closeMenuPanel(){
+// Hand off from one sheet straight to another: keep the dark backdrop
+// steady and drop the outgoing card at once, so only the new sheet slides
+// in (two backdrops cross-fading read as a stutter).
+var _ovSwapT=null;
+function _ovHandoff(){
+  document.body.classList.add('ov-swap');
+  clearTimeout(_ovSwapT);_ovSwapT=setTimeout(function(){document.body.classList.remove('ov-swap');},350);
+}
+function closeMenuPanel(handoff){
+  if(handoff)_ovHandoff();
   document.getElementById('menu-ov').classList.remove('on');
 }
 document.getElementById('menu-btn').addEventListener('click',openMenuPanel);
@@ -2432,10 +2441,10 @@ document.getElementById('menu-ov').addEventListener('click',function(e){if(e.tar
   var ov=document.getElementById(oid);
   if(ov)ov.addEventListener('click',function(e){if(e.target!==this)return;if(oid==='notes-ov'&&_nbPendingCommit)_nbPendingCommit();ov.classList.remove('on');});
 });
-document.getElementById('mp-profile').addEventListener('click',function(){closeMenuPanel();openProfileEdit();});
+document.getElementById('mp-profile').addEventListener('click',function(){closeMenuPanel(true);openProfileEdit();});
 document.getElementById('mp-signin').addEventListener('click',function(){closeMenuPanel();goToSignIn();});
-document.getElementById('mp-collect').addEventListener('click',function(){closeMenuPanel();openCollect();});
-document.getElementById('mp-cal').addEventListener('click',function(){closeMenuPanel();openCalendar();});
+document.getElementById('mp-collect').addEventListener('click',function(){closeMenuPanel(true);openCollect();});
+document.getElementById('mp-cal').addEventListener('click',function(){closeMenuPanel(true);openCalendar();});
 // v2 section links (home)
 document.querySelectorAll('#s-home .v2-sec-link,#s-home .v2-sec-hdr-clickable').forEach(function(el){
   el.addEventListener('click',function(){
@@ -2445,7 +2454,7 @@ document.querySelectorAll('#s-home .v2-sec-link,#s-home .v2-sec-hdr-clickable').
     else if(a==='open-today')openTodayOverview();
   });
 });
-document.getElementById('mp-notes').addEventListener('click',function(){closeMenuPanel();openNotes();});
+document.getElementById('mp-notes').addEventListener('click',function(){closeMenuPanel(true);openNotes();});
 document.getElementById('mp-palette').addEventListener('click',function(e){
   var dot=e.target.closest('.pal-dot');
   if(!dot)return;
